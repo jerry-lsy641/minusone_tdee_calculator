@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TDEE 計算器｜MINUSONE 邁樂斯健身工作室</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #0d0d0e;
+    color: #ffffff;
+    font-family: -apple-system, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    padding: 40px 20px 80px;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; }
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    text-align: center;
+    margin: 0 0 8px;
+  }
+  .subtitle {
+    text-align: center;
+    color: #a0a0a0;
+    font-size: 14px;
+    margin: 0 0 32px;
+  }
+  .card {
+    background: #1a1a1c;
+    border: 1px solid #2e2e30;
+    border-radius: 8px;
+    padding: 24px;
+  }
+  .field { margin-bottom: 20px; }
+  label {
+    display: block;
+    font-size: 13px;
+    color: #c0c0c0;
+    margin-bottom: 8px;
+  }
+  .btn-group { display: flex; gap: 8px; }
+  .btn-group button {
+    flex: 1;
+    padding: 12px;
+    background: #26262a;
+    border: 1px solid #3a3a3e;
+    color: #ffffff;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .btn-group button.active {
+    background: #ffffff;
+    color: #0d0d0e;
+    border-color: #ffffff;
+    font-weight: 600;
+  }
+  select, input[type="number"] {
+    width: 100%;
+    padding: 12px;
+    background: #26262a;
+    border: 1px solid #3a3a3e;
+    color: #ffffff;
+    border-radius: 6px;
+    font-size: 16px;
+  }
+  select:focus, input:focus {
+    outline: none;
+    border-color: #ffffff;
+  }
+  .calc-btn {
+    width: 100%;
+    padding: 14px;
+    background: #ffffff;
+    color: #0d0d0e;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  .calc-btn:hover { background: #e0e0e0; }
+
+  #result { display: none; margin-top: 24px; }
+  .result-main {
+    text-align: center;
+    padding: 24px 0;
+    border-top: 1px solid #2e2e30;
+    border-bottom: 1px solid #2e2e30;
+  }
+  .result-main .num {
+    font-size: 48px;
+    font-weight: 800;
+    color: #ffffff;
+  }
+  .result-main .label {
+    color: #a0a0a0;
+    font-size: 13px;
+    margin-top: 8px;
+  }
+  .stat-row {
+    display: flex;
+    justify-content: space-around;
+    padding: 20px 0;
+    color: #c0c0c0;
+    font-size: 13px;
+  }
+  .stat-row strong {
+    display: block;
+    color: #ffffff;
+    font-size: 20px;
+    margin-bottom: 4px;
+  }
+  .macro { margin-top: 16px; }
+  .macro-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    padding: 8px 0;
+    border-bottom: 1px solid #2a2a2c;
+  }
+  .macro-row:last-child { border-bottom: none; }
+  .macro-row span:first-child { color: #c0c0c0; }
+  .macro-row span:last-child { font-weight: 600; }
+  .disclaimer {
+    text-align: center;
+    font-size: 11px;
+    color: #666;
+    margin-top: 24px;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <h1>TDEE 計算器</h1>
+  <p class="subtitle">MINUSONE｜邁樂斯健身工作室</p>
+
+  <div class="card">
+    <form id="tdeeForm">
+
+      <div class="field">
+        <label>性別</label>
+        <div class="btn-group" id="genderGroup">
+          <button type="button" class="active" data-value="male">男性</button>
+          <button type="button" data-value="female">女性</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>年齡（歲）</label>
+        <input type="number" id="age" placeholder="30" min="10" max="100" required>
+      </div>
+
+      <div class="field">
+        <label>身高（cm）</label>
+        <input type="number" id="height" placeholder="170" min="100" max="250" required>
+      </div>
+
+      <div class="field">
+        <label>體重（kg）</label>
+        <input type="number" id="weight" placeholder="65" min="30" max="250" step="0.1" required>
+      </div>
+
+      <div class="field">
+        <label>活動量</label>
+        <select id="activity">
+          <option value="1.2">久坐少動（幾乎不運動）</option>
+          <option value="1.375">輕度活動（每週運動1-3天）</option>
+          <option value="1.55">中度活動（每週運動3-5天）</option>
+          <option value="1.725">高度活動（每週運動6-7天）</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>目標</label>
+        <div class="btn-group" id="goalGroup">
+          <button type="button" data-value="-400">減脂</button>
+          <button type="button" class="active" data-value="0">維持</button>
+          <button type="button" data-value="250">增肌</button>
+        </div>
+      </div>
+
+      <button type="submit" class="calc-btn">開始計算</button>
+    </form>
+
+    <div id="result">
+      <div class="result-main">
+        <div class="num" id="targetCal">0</div>
+        <div class="label">建議每日攝取熱量（大卡）</div>
+      </div>
+      <div class="stat-row">
+        <div><strong id="bmrVal">0</strong>BMR 基礎代謝</div>
+        <div><strong id="tdeeVal">0</strong>TDEE 總消耗</div>
+      </div>
+      <div class="macro">
+        <div class="macro-row"><span>蛋白質</span><span id="proteinVal">0 g</span></div>
+        <div class="macro-row"><span>脂肪</span><span id="fatVal">0 g</span></div>
+        <div class="macro-row"><span>碳水化合物</span><span id="carbVal">0 g</span></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="disclaimer">💡 本工具計算結果為一般健康族群之運動營養衛教參考，若有特殊疾病或代謝問題，請諮詢專業註冊營養師或醫師。</p>
+</div>
+
+<script>
+  let gender = "male";
+  let goalOffset = 0;
+
+  document.querySelectorAll("#genderGroup button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#genderGroup button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      gender = btn.dataset.value;
+    });
+  });
+
+  document.querySelectorAll("#goalGroup button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#goalGroup button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      goalOffset = parseFloat(btn.dataset.value);
+    });
+  });
+
+  document.getElementById("tdeeForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const age = parseFloat(document.getElementById("age").value);
+    const height = parseFloat(document.getElementById("height").value);
+    const weight = parseFloat(document.getElementById("weight").value);
+    const activityFactor = parseFloat(document.getElementById("activity").value);
+
+    if (!age || !height || !weight) {
+      alert("請完整填寫年齡、身高、體重");
+      return;
+    }
+
+    // BMR：Harris-Benedict 公式
+    let bmr;
+    if (gender === "male") {
+      bmr = 66.5 + 13.75 * weight + 5.003 * height - 6.755 * age;
+    } else {
+      bmr = 665 + 9.563 * weight + 1.85 * height - 4.676 * age;
+    }
+
+    const tdee = bmr * activityFactor;
+    const targetCal = Math.max(1000, tdee + goalOffset);
+
+    // 巨量營養素：蛋白質 2g/kg、脂肪 25%、碳水補剩下
+    const proteinG = weight * 2;
+    const proteinCal = proteinG * 4;
+    const fatCal = targetCal * 0.25;
+    const fatG = fatCal / 9;
+    const carbCal = Math.max(targetCal - proteinCal - fatCal, 0);
+    const carbG = carbCal / 4;
+
+    document.getElementById("targetCal").textContent = Math.round(targetCal).toLocaleString();
+    document.getElementById("bmrVal").textContent = Math.round(bmr).toLocaleString();
+    document.getElementById("tdeeVal").textContent = Math.round(tdee).toLocaleString();
+    document.getElementById("proteinVal").textContent = Math.round(proteinG) + " g";
+    document.getElementById("fatVal").textContent = Math.round(fatG) + " g";
+    document.getElementById("carbVal").textContent = Math.round(carbG) + " g";
+
+    document.getElementById("result").style.display = "block";
+    document.getElementById("result").scrollIntoView({ behavior: "smooth" });
+  });
+</script>
+
+</body>
+</html>
